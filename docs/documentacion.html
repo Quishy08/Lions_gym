@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Lion's Gym — Documentación Técnica y Manual de Usuario</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E2C060;
+    --dark: #0f0f0f;
+    --gray-100: #f9f9f9;
+    --gray-200: #f0f0f0;
+    --gray-300: #e0e0e0;
+    --gray-600: #555;
+    --gray-800: #222;
+    --text: #1a1a1a;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    background: #fff;
+  }
+
+  /* ── PORTADA ── */
+  .cover {
+    background: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 40px;
+    page-break-after: always;
+  }
+  .cover-logo { font-size: 64px; margin-bottom: 20px; }
+  .cover-title {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .cover-sub {
+    font-size: 18px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+  .cover-divider {
+    width: 60px;
+    height: 2px;
+    background: var(--gold);
+    margin: 0 auto 48px;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .cover-meta-item { text-align: center; }
+  .cover-meta-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .cover-meta-value {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 500;
+  }
+
+  /* ── LAYOUT ── */
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 60px 48px;
+  }
+
+  /* ── ÍNDICE ── */
+  .toc { page-break-after: always; }
+  .toc-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--dark);
+    border-bottom: 3px solid var(--gold);
+    padding-bottom: 12px;
+    margin-bottom: 32px;
+  }
+  .toc-section { margin-bottom: 24px; }
+  .toc-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .toc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dotted var(--gray-300);
+    font-size: 14px;
+    color: var(--gray-800);
+    text-decoration: none;
+  }
+  .toc-item:hover { color: var(--gold); }
+  .toc-num { color: var(--gold); font-weight: 600; font-size: 12px; }
+
+  /* ── SECCIONES ── */
+  .section { margin-bottom: 56px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--gray-200);
+  }
+  .section-num {
+    width: 40px;
+    height: 40px;
+    background: var(--gold);
+    color: #000;
+    font-weight: 800;
+    font-size: 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 22px; font-weight: 700; color: var(--dark); }
+
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dark);
+    margin: 28px 0 10px;
+  }
+  h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 20px 0 8px;
+  }
+  p { margin-bottom: 12px; color: var(--gray-800); }
+
+  /* ── PART DIVIDER ── */
+  .part-divider {
+    background: var(--dark);
+    color: white;
+    padding: 48px;
+    border-radius: 12px;
+    margin: 48px 0;
+    page-break-before: always;
+  }
+  .part-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .part-title { font-size: 32px; font-weight: 700; }
+  .part-desc { color: rgba(255,255,255,0.5); margin-top: 8px; font-size: 15px; }
+
+  /* ── COMPONENTS ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(201,168,76,0.15);
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.3);
+    margin-right: 6px;
+    margin-bottom: 4px;
+  }
+  .badge.blue { background: #e8f0fe; color: #1a73e8; border-color: #c5d9fb; }
+  .badge.green { background: #e6f4ea; color: #137333; border-color: #b7dfbf; }
+  .badge.red { background: #fce8e6; color: #c5221f; border-color: #f5c6c4; }
+
+  code {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #c7254e;
+  }
+
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin: 16px 0;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    border-left: 3px solid var(--gold);
+  }
+
+  .info-box {
+    background: #fff8e6;
+    border: 1px solid #f0d080;
+    border-left: 4px solid var(--gold);
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .info-box.blue {
+    background: #e8f4ff;
+    border-color: #90c0f0;
+    border-left-color: #1a73e8;
+  }
+  .info-box.red {
+    background: #fff0f0;
+    border-color: #f0b0b0;
+    border-left-color: #c5221f;
+  }
+  .info-box strong { display: block; margin-bottom: 4px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  th {
+    background: var(--dark);
+    color: var(--gold);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-200);
+    color: var(--gray-800);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: var(--gray-100); }
+
+  ul, ol { padding-left: 24px; margin-bottom: 12px; }
+  li { margin-bottom: 6px; color: var(--gray-800); }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 32px;
+    height: 32px;
+    background: var(--gold);
+    color: #000;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content h4 { margin-top: 0; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .card {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .card-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; color: var(--dark); }
+  .card-desc { font-size: 12px; color: var(--gray-600); line-height: 1.5; }
+
+  .file-tree {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin: 16px 0;
+    line-height: 2;
+  }
+  .file-tree .gold { color: #C9A84C; }
+  .file-tree .green { color: #6a9955; }
+  .file-tree .blue { color: #9cdcfe; }
+
+  /* ── PRINT ── */
+  @media print {
+    body { font-size: 12px; }
+    .cover { min-height: auto; padding: 80px 40px; }
+    .page { padding: 40px 48px; }
+    pre { font-size: 10px; }
+    .part-divider { page-break-before: always; }
+    h3 { page-break-after: avoid; }
+    table { page-break-inside: avoid; }
+    .step { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ PORTADA -->
+<div class="cover">
+  <div class="cover-logo">🦁</div>
+  <div class="cover-title">Lion's Gym</div>
+  <div class="cover-sub">Plataforma E-Commerce</div>
+  <div class="cover-divider"></div>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Documento</div>
+      <div class="cover-meta-value">Documentación Técnica &amp; Manual de Usuario</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Versión</div>
+      <div class="cover-meta-value">1.0.0</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Fecha</div>
+      <div class="cover-meta-value">Mayo 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ ÍNDICE -->
+<div class="page toc">
+  <div class="toc-title">Índice de Contenidos</div>
+
+  <div class="toc-section">
+    <div class="toc-section-title">Parte I — Documentación Técnica</div>
+    <a class="toc-item" href="#s1"><span>1. Descripción General del Proyecto</span><span class="toc-num">01</span></a>
+    <a class="toc-item" href="#s2"><span>2. Stack Tecnológico</span><span class="toc-num">02</span></a>
+    <a class="toc-item" href="#s3"><span>3. Instalación y Configuración</span><span class="toc-num">03</span></a>
+    <a class="toc-item" href="#s4"><span>4. Estructura de Archivos</span><span class="toc-num">04</span></a>
+    <a class="toc-item" href="#s5"><span>5. Configuración de Stripe</span><span class="toc-num">05</span></a>
+    <a class="toc-item" href="#s6"><span>6. Variables de Entorno</span><span class="toc-num">06</span></a>
+    <a class="toc-item" href="#s7"><span>7. Comandos Disponibles</span><span class="toc-num">07</span></a>
+    <a class="toc-item" href="#s8"><span>8. Gestión de Productos y Precios</span><span class="toc-num">08</span></a>
+    <a class="toc-item" href="#s9"><span>9. Rutas del Sitio</span><span class="toc-num">09</span></a>
+  </div>
+
+  <div class="toc-section">
+    <div class="toc-section-title">Parte II — Manual de Usuario</div>
+    <a class="toc-item" href="#u1"><span>1. Acceso y Navegación</span><span class="toc-num">10</span></a>
+    <a class="toc-item" href="#u2"><span>2. Catálogo de Productos</span><span class="toc-num">11</span></a>
+    <a class="toc-item" href="#u3"><span>3. Carrito de Compras</span><span class="toc-num">12</span></a>
+    <a class="toc-item" href="#u4"><span>4. Proceso de Pago</span><span class="toc-num">13</span></a>
+    <a class="toc-item" href="#u5"><span>5. Membresías</span><span class="toc-num">14</span></a>
+    <a class="toc-item" href="#u6"><span>6. Páginas de Soporte y Empresa</span><span class="toc-num">15</span></a>
+    <a class="toc-item" href="#u7"><span>7. Preguntas Frecuentes del Usuario</span><span class="toc-num">16</span></a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ PARTE I: DOCUMENTACIÓN TÉCNICA -->
+<div class="page">
+  <div class="part-divider">
+    <div class="part-label">Parte I</div>
+    <div class="part-title">Documentación Técnica</div>
+    <div class="part-desc">Guía para desarrolladores: instalación, configuración, arquitectura y mantenimiento.</div>
+  </div>
+
+  <!-- 1. Descripción General -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">Descripción General del Proyecto</div>
+    </div>
+
+    <p>Lion's Gym es una plataforma de e-commerce completa para un gimnasio mexicano. Permite la venta en línea de suplementos deportivos, equipamiento de entrenamiento y membresías de gimnasio, con pagos procesados en tiempo real a través de Stripe.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">Frontend</div>
+        <div class="card-desc">SPA (Single Page Application) con React 18. Animaciones fluidas con Framer Motion y scroll suave con Lenis.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Backend</div>
+        <div class="card-desc">Servidor Express.js que gestiona las sesiones de pago de Stripe. Corre en el puerto 3001.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pagos</div>
+        <div class="card-desc">Integración con Stripe Hosted Checkout. Moneda MXN. Acepta tarjetas de crédito y débito (Visa, Mastercard, Amex).</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Estado</div>
+        <div class="card-desc">Carrito persistente con Zustand + localStorage. Los artículos se conservan al recargar o cerrar el navegador.</div>
+      </div>
+    </div>
+
+    <h3>Características Principales</h3>
+    <ul>
+      <li>Tienda con 14 productos en 3 categorías: Suplementos, Equipamiento y Membresías</li>
+      <li>4 planes de membresía: Visita ($100), Básica ($360), Premium ($550) y Elite ($800/mes)</li>
+      <li>Carrito de compras con cantidades editables y persistencia en localStorage</li>
+      <li>Checkout seguro con redirección a Stripe (HTTPS)</li>
+      <li>Envíos a todos los países disponibles en Stripe</li>
+      <li>Páginas de soporte: FAQ, Envíos, Devoluciones, Contacto, Nosotros, Blog, Trabaja con Nosotros, Aviso de Privacidad</li>
+      <li>Diseño responsive: mobile, tablet y desktop</li>
+      <li>Cumplimiento LFPDPPP (Ley Federal de Protección de Datos Personales)</li>
+    </ul>
+  </div>
+
+  <!-- 2. Stack Tecnológico -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">Stack Tecnológico</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Tecnología</th><th>Versión</th><th>Uso</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>React</td><td>18</td><td>UI framework principal</td></tr>
+        <tr><td>TypeScript</td><td>5.x</td><td>Tipado estático</td></tr>
+        <tr><td>Vite</td><td>5.x</td><td>Build tool y dev server (puerto 5173)</td></tr>
+        <tr><td>TailwindCSS</td><td>3.x</td><td>Estilos utilitarios con tema personalizado</td></tr>
+        <tr><td>Framer Motion</td><td>latest</td><td>Animaciones: reveal, spring, carrusel</td></tr>
+        <tr><td>Lenis</td><td>latest</td><td>Smooth scroll</td></tr>
+        <tr><td>React Router</td><td>v6</td><td>Enrutamiento SPA</td></tr>
+        <tr><td>Zustand</td><td>latest</td><td>Estado global del carrito con persistencia</td></tr>
+        <tr><td>Express.js</td><td>latest</td><td>Backend API (puerto 3001)</td></tr>
+        <tr><td>Stripe</td><td>latest</td><td>Procesador de pagos</td></tr>
+        <tr><td>canvas-confetti</td><td>latest</td><td>Animación de confeti en página de éxito</td></tr>
+        <tr><td>lucide-react</td><td>latest</td><td>Iconografía</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Fuentes y Colores del Tema</h3>
+    <table>
+      <thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td><code>gold</code></td><td>#C9A84C</td><td>Color principal de acento</td></tr>
+        <tr><td><code>lion-black</code></td><td>#080808</td><td>Fondo principal</td></tr>
+        <tr><td><code>lion-surface</code></td><td>#111111</td><td>Superficies elevadas</td></tr>
+        <tr><td><code>lion-card</code></td><td>#1a1a1a</td><td>Tarjetas de producto</td></tr>
+        <tr><td><code>lion-border</code></td><td>#2a2a2a</td><td>Bordes y divisores</td></tr>
+        <tr><td><code>font-display</code></td><td>Bebas Neue</td><td>Títulos y headings</td></tr>
+        <tr><td><code>font-body</code></td><td>Inter</td><td>Texto de cuerpo</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3. Instalación -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">Instalación y Configuración</div>
+    </div>
+
+    <h3>Requisitos Previos</h3>
+    <ul>
+      <li>Node.js v18 o superior</li>
+      <li>npm v9 o superior</li>
+      <li>Cuenta en <strong>Stripe</strong> (stripe.com) con claves API</li>
+    </ul>
+
+    <h3>Pasos de Instalación</h3>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Clonar o abrir el proyecto</h4>
+        <pre>cd Lions_gym</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Instalar dependencias</h4>
+        <pre>npm install</pre>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Configurar variables de entorno</h4>
+        <p>Copiar el archivo de ejemplo y rellenar con las claves reales de Stripe:</p>
+        <pre>copy .env.example .env</pre>
+        <p>Editar <code>.env</code> con las claves obtenidas en el Dashboard de Stripe.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Iniciar el proyecto completo</h4>
+        <pre>npm run dev:all</pre>
+        <p>Esto inicia simultáneamente el frontend (puerto 5173) y el backend (puerto 3001).</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Abrir en el navegador</h4>
+        <pre>http://localhost:5173</pre>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>⚠️ Importante</strong>
+      Si el servidor Express se inicia antes de que exista el archivo <code>.env</code>, usará claves de prueba vacías y los pagos fallarán. Siempre configura <code>.env</code> antes de correr <code>npm run dev:all</code>.
+    </div>
+  </div>
+
+  <!-- 4. Estructura -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">Estructura de Archivos</div>
+    </div>
+
+    <div class="file-tree">
+<span class="gold">Lions_gym/</span><br>
+├── <span class="gold">src/</span><br>
+│   ├── <span class="gold">components/</span>         <span class="green">← Componentes reutilizables</span><br>
+│   │   ├── <span class="blue">Navbar.tsx</span>         Barra de navegación superior<br>
+│   │   ├── <span class="blue">Footer.tsx</span>         Pie de página con links y badges<br>
+│   │   ├── <span class="blue">CartSidebar.tsx</span>    Panel lateral del carrito<br>
+│   │   ├── <span class="blue">ProductCard.tsx</span>    Tarjeta de producto en la tienda<br>
+│   │   └── <span class="blue">SupportLayout.tsx</span>  Layout compartido de páginas de soporte<br>
+│   ├── <span class="gold">pages/</span><br>
+│   │   ├── <span class="blue">Home.tsx</span>           Página de inicio<br>
+│   │   ├── <span class="blue">Shop.tsx</span>           Tienda con filtros por categoría<br>
+│   │   ├── <span class="blue">ProductDetail.tsx</span>  Detalle de producto individual<br>
+│   │   ├── <span class="blue">Success.tsx</span>        Página de confirmación de pago<br>
+│   │   ├── <span class="blue">About.tsx</span>          Historia y equipo<br>
+│   │   ├── <span class="blue">Blog.tsx</span>           Artículos del blog<br>
+│   │   ├── <span class="blue">Careers.tsx</span>        Ofertas de trabajo<br>
+│   │   ├── <span class="blue">Privacy.tsx</span>        Aviso de privacidad LFPDPPP<br>
+│   │   └── <span class="gold">support/</span><br>
+│   │       ├── <span class="blue">FAQ.tsx</span>          Preguntas frecuentes<br>
+│   │       ├── <span class="blue">Shipping.tsx</span>     Política de envíos<br>
+│   │       ├── <span class="blue">Returns.tsx</span>      Política de devoluciones<br>
+│   │       └── <span class="blue">Contact.tsx</span>     Formulario de contacto<br>
+│   ├── <span class="gold">data/</span><br>
+│   │   └── <span class="blue">products.ts</span>        <span class="green">← AQUÍ se editan productos y precios</span><br>
+│   ├── <span class="gold">store/</span><br>
+│   │   └── <span class="blue">cartStore.ts</span>       Estado global del carrito (Zustand)<br>
+│   ├── <span class="gold">utils/</span><br>
+│   │   └── <span class="blue">format.ts</span>          Formato de precios en MXN<br>
+│   └── <span class="blue">App.tsx</span>               Rutas principales + Lenis init<br>
+├── <span class="blue">server.js</span>                  Backend Express + Stripe API<br>
+├── <span class="blue">.env</span>                       Variables de entorno (NO subir a git)<br>
+├── <span class="blue">.env.example</span>               Plantilla de variables de entorno<br>
+├── <span class="blue">tailwind.config.js</span>         Tema y tokens de diseño<br>
+└── <span class="blue">package.json</span>               Dependencias y scripts
+    </div>
+  </div>
+
+  <!-- 5. Stripe -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-title">Configuración de Stripe</div>
+    </div>
+
+    <h3>Obtener las Claves API</h3>
+    <ol>
+      <li>Entrar a <strong>dashboard.stripe.com</strong></li>
+      <li>Ir a <strong>Developers → API keys</strong></li>
+      <li>Copiar la <strong>Publishable key</strong> (empieza con <code>pk_test_</code>) y la <strong>Secret key</strong> (empieza con <code>sk_test_</code>)</li>
+      <li>Pegarlas en el archivo <code>.env</code></li>
+    </ol>
+
+    <div class="info-box blue">
+      <strong>Modo prueba vs. producción</strong>
+      Las claves <code>pk_test_</code> / <code>sk_test_</code> son para pruebas. Para producción real, cambiar a claves <code>pk_live_</code> / <code>sk_live_</code> en el Dashboard de Stripe.
+    </div>
+
+    <h3>Tarjetas de Prueba</h3>
+    <table>
+      <thead><tr><th>Número de tarjeta</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr><td><code>4242 4242 4242 4242</code></td><td>Pago exitoso</td></tr>
+        <tr><td><code>4000 0000 0000 0002</code></td><td>Pago rechazado</td></tr>
+        <tr><td><code>4000 0025 0000 3155</code></td><td>Requiere autenticación 3D Secure</td></tr>
+      </tbody>
+    </table>
+    <p>Para cualquier tarjeta de prueba: usar cualquier fecha de expiración futura y cualquier CVV de 3 dígitos.</p>
+
+    <h3>Configuración en server.js</h3>
+    <p>El archivo <code>server.js</code> crea sesiones de Stripe Checkout con estas opciones clave:</p>
+    <pre>payment_method_types: ['card']   // Visa, MC, Amex
+currency: 'mxn'                  // Pesos mexicanos
+locale: 'es-419'                 // Español latinoamericano
+shipping_address_collection:
+  allowed_countries: [...]       // Todos los países de Stripe</pre>
+  </div>
+
+  <!-- 6. Variables de entorno -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-title">Variables de Entorno</div>
+    </div>
+
+    <p>El archivo <code>.env</code> (en la raíz del proyecto) contiene las credenciales sensibles. <strong>Nunca subir este archivo a git.</strong></p>
+
+    <table>
+      <thead><tr><th>Variable</th><th>Descripción</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>STRIPE_SECRET_KEY</code></td><td>Clave secreta de Stripe (backend)</td><td><code>sk_test_51...</code></td></tr>
+        <tr><td><code>VITE_STRIPE_PUBLIC_KEY</code></td><td>Clave pública de Stripe (frontend)</td><td><code>pk_test_51...</code></td></tr>
+        <tr><td><code>PORT</code></td><td>Puerto del servidor Express</td><td><code>3001</code></td></tr>
+        <tr><td><code>CLIENT_URL</code></td><td>URL del frontend</td><td><code>http://localhost:5173</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box red">
+      <strong>⛔ Seguridad</strong>
+      Nunca exponer <code>STRIPE_SECRET_KEY</code> en el frontend. Esta clave solo debe estar en el servidor (<code>server.js</code>). La clave pública (<code>VITE_STRIPE_PUBLIC_KEY</code>) sí puede estar en el frontend.
+    </div>
+  </div>
+
+  <!-- 7. Comandos -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div class="section-title">Comandos Disponibles</div>
+    </div>
+
+    <table>
+      <thead><tr><th>Comando</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td><code>npm run dev:all</code></td><td>⭐ Inicia frontend + backend simultáneamente (uso diario)</td></tr>
+        <tr><td><code>npm run dev</code></td><td>Solo el frontend Vite (puerto 5173)</td></tr>
+        <tr><td><code>npm run server</code></td><td>Solo el servidor Express (puerto 3001)</td></tr>
+        <tr><td><code>npm run build</code></td><td>Compila TypeScript y genera los archivos de producción en <code>/dist</code></td></tr>
+        <tr><td><code>npm run preview</code></td><td>Previsualiza el build de producción localmente</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box">
+      <strong>💡 Recomendación</strong>
+      Usar siempre <code>npm run dev:all</code> para desarrollo. Si solo se corre el frontend sin el backend, el carrito no podrá conectarse a Stripe y el checkout fallará.
+    </div>
+  </div>
+
+  <!-- 8. Productos -->
+  <div class="section" id="s8">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <div class="section-title">Gestión de Productos y Precios</div>
+    </div>
+
+    <p>Todos los productos se definen en el archivo <code>src/data/products.ts</code>. No se requiere base de datos; los cambios son inmediatos al reiniciar el servidor de desarrollo.</p>
+
+    <h3>Estructura de un Producto</h3>
+    <pre>{
+  id: 'whey-protein',          // Identificador único (URL del producto)
+  name: 'Whey Protein Pro',    // Nombre completo
+  shortName: 'Whey Protein',   // Nombre corto (breadcrumbs)
+  category: 'supplements',     // 'supplements' | 'equipment' | 'membership'
+  price: 899,                  // Precio en MXN (sin decimales)
+  originalPrice: 1299,         // Precio tachado opcional (descuento)
+  badge: 'Más Vendido',        // Etiqueta opcional (null si no aplica)
+  image: 'https://...',        // URL de imagen
+  description: '...',          // Descripción corta
+  longDescription: '...',      // Descripción larga (página de detalle)
+  features: ['...', '...'],    // Lista de características
+  rating: 4.9,                 // Calificación (oculta en membresías)
+  reviews: 847,                // Número de reseñas (oculto en membresías)
+}</pre>
+
+    <h3>Categorías Disponibles</h3>
+    <table>
+      <thead><tr><th>Valor en código</th><th>Nombre visible</th><th>URL</th></tr></thead>
+      <tbody>
+        <tr><td><code>supplements</code></td><td>Suplementos</td><td><code>/shop/supplements</code></td></tr>
+        <tr><td><code>equipment</code></td><td>Equipamiento</td><td><code>/shop/equipment</code></td></tr>
+        <tr><td><code>membership</code></td><td>Membresía</td><td><code>/shop/membership</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Cómo Cambiar un Precio</h3>
+    <ol>
+      <li>Abrir <code>src/data/products.ts</code></li>
+      <li>Localizar el producto por su <code>id</code></li>
+      <li>Cambiar el valor de <code>price</code> (número entero en MXN, sin signos)</li>
+      <li>Guardar el archivo — Vite recargará automáticamente</li>
+    </ol>
+
+    <h3>Cómo Agregar un Producto Nuevo</h3>
+    <ol>
+      <li>Copiar el bloque de un producto existente del mismo tipo</li>
+      <li>Cambiar el <code>id</code> a un valor único (sin espacios, en minúsculas)</li>
+      <li>Rellenar todos los campos</li>
+      <li>Agregar el objeto al array <code>products</code> en el mismo archivo</li>
+    </ol>
+
+    <div class="info-box">
+      <strong>💡 Imágenes</strong>
+      Se recomienda usar URLs de Unsplash con parámetros de tamaño: <code>?w=600&amp;q=80&amp;fit=crop</code>. Para producción, subir las imágenes a un CDN propio.
+    </div>
+  </div>
+
+  <!-- 9. Rutas -->
+  <div class="section" id="s9">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <div class="section-title">Rutas del Sitio</div>
+    </div>
+
+    <table>
+      <thead><tr><th>Ruta</th><th>Página</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td><code>/</code></td><td>Home</td><td>Página de inicio con hero, productos destacados y testimonios</td></tr>
+        <tr><td><code>/shop</code></td><td>Tienda</td><td>Todos los productos</td></tr>
+        <tr><td><code>/shop/supplements</code></td><td>Tienda – Suplementos</td><td>Filtrado por categoría suplementos</td></tr>
+        <tr><td><code>/shop/equipment</code></td><td>Tienda – Equipamiento</td><td>Filtrado por categoría equipamiento</td></tr>
+        <tr><td><code>/shop/membership</code></td><td>Tienda – Membresías</td><td>Filtrado por categoría membresías</td></tr>
+        <tr><td><code>/product/:id</code></td><td>Detalle de Producto</td><td>Página individual por ID de producto</td></tr>
+        <tr><td><code>/success</code></td><td>Éxito</td><td>Confirmación de compra con confeti</td></tr>
+        <tr><td><code>/nosotros</code></td><td>Nosotros</td><td>Historia, valores y equipo</td></tr>
+        <tr><td><code>/blog</code></td><td>Blog</td><td>Artículos de entrenamiento y nutrición</td></tr>
+        <tr><td><code>/trabaja</code></td><td>Trabaja con Nosotros</td><td>Posiciones abiertas</td></tr>
+        <tr><td><code>/privacidad</code></td><td>Aviso de Privacidad</td><td>Cumplimiento LFPDPPP</td></tr>
+        <tr><td><code>/faq</code></td><td>FAQ</td><td>Preguntas frecuentes</td></tr>
+        <tr><td><code>/envios</code></td><td>Política de Envíos</td><td>Zonas, tiempos y costos</td></tr>
+        <tr><td><code>/devoluciones</code></td><td>Devoluciones</td><td>Proceso de devolución en 4 pasos</td></tr>
+        <tr><td><code>/contacto</code></td><td>Contacto</td><td>Formulario y datos de contacto</td></tr>
+      </tbody>
+    </table>
+
+    <p>Para agregar una nueva ruta, crear el componente de página y registrarla en <code>src/App.tsx</code> dentro del bloque <code>&lt;Routes&gt;</code>.</p>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════ PARTE II: MANUAL DE USUARIO -->
+<div class="page">
+  <div class="part-divider">
+    <div class="part-label">Parte II</div>
+    <div class="part-title">Manual de Usuario</div>
+    <div class="part-desc">Guía para clientes y personal de Lion's Gym sobre el uso del sitio web.</div>
+  </div>
+
+  <!-- U1. Navegación -->
+  <div class="section" id="u1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">Acceso y Navegación</div>
+    </div>
+
+    <h3>Barra de Navegación</h3>
+    <p>La barra superior está siempre visible y contiene:</p>
+    <ul>
+      <li><strong>Logo Lion's Gym</strong> — al hacer clic regresa a la página de inicio</li>
+      <li><strong>Suplementos</strong> — muestra solo los productos de suplementación</li>
+      <li><strong>Equipamiento</strong> — muestra solo el equipo de entrenamiento</li>
+      <li><strong>Membresías</strong> — muestra los planes de membresía del gimnasio</li>
+      <li><strong>Ícono de carrito</strong> — abre el panel lateral del carrito de compras. El número dorado indica cuántos artículos hay</li>
+    </ul>
+
+    <h3>Pie de Página</h3>
+    <p>El footer contiene acceso rápido a todas las secciones del sitio, incluyendo páginas de soporte, información de empresa y políticas. También muestra los métodos de pago aceptados.</p>
+
+    <h3>Navegación en Móvil</h3>
+    <p>En pantallas pequeñas, el menú principal se accede tocando el ícono de hamburguesa (☰) en la esquina superior derecha. Al seleccionar cualquier sección, el menú se cierra automáticamente.</p>
+  </div>
+
+  <!-- U2. Catálogo -->
+  <div class="section" id="u2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">Catálogo de Productos</div>
+    </div>
+
+    <h3>Explorar Productos</h3>
+    <p>Al ingresar a la tienda, se muestran todos los productos disponibles. Se puede filtrar por categoría usando:</p>
+    <ul>
+      <li>Los botones de la barra de navegación</li>
+      <li>Las pestañas de filtro dentro de la página de tienda</li>
+    </ul>
+
+    <h3>Buscar Productos</h3>
+    <p>La tienda cuenta con una barra de búsqueda en la parte superior. Al escribir, filtra los productos en tiempo real por nombre.</p>
+
+    <h3>Ver Detalle de un Producto</h3>
+    <p>Al hacer clic en cualquier producto se accede a su página de detalle, donde se muestra:</p>
+    <ul>
+      <li>Imagen grande del producto</li>
+      <li>Descripción completa y características</li>
+      <li>Precio en MXN</li>
+      <li>Calificación y número de reseñas (solo para suplementos y equipamiento)</li>
+      <li>Selector de cantidad</li>
+      <li>Botón para agregar al carrito</li>
+      <li>Productos relacionados de la misma categoría</li>
+    </ul>
+
+    <h3>Productos Disponibles</h3>
+    <table>
+      <thead><tr><th>Categoría</th><th>Productos</th></tr></thead>
+      <tbody>
+        <tr><td>Suplementos</td><td>Whey Protein Pro, Pre-Workout Ignite, Creatina Monohidrato, BCAA Recovery, Fat Burner Elite, Omega-3 Premium</td></tr>
+        <tr><td>Equipamiento</td><td>Cinturón de Powerlifting, Straps de Levantamiento, Rodilleras de Compresión, Guantes de Entrenamiento, Bandas de Resistencia, Muñequeras Pro</td></tr>
+        <tr><td>Membresías</td><td>Visita de Día ($100), Membresía Básica ($360/mes), Membresía Premium ($550/mes), Membresía Elite ($800/mes)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- U3. Carrito -->
+  <div class="section" id="u3">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">Carrito de Compras</div>
+    </div>
+
+    <h3>Agregar Artículos</h3>
+    <p>Desde cualquier tarjeta de producto o desde la página de detalle, hacer clic en <strong>"Agregar al Carrito"</strong>. El panel del carrito se abre automáticamente mostrando el artículo añadido.</p>
+
+    <h3>Gestionar el Carrito</h3>
+    <p>El panel lateral del carrito permite:</p>
+    <ul>
+      <li><strong>Aumentar o disminuir cantidad</strong> con los botones + y − de cada artículo</li>
+      <li><strong>Eliminar un artículo</strong> con el ícono de basura</li>
+      <li>Ver el <strong>subtotal por artículo</strong> (precio × cantidad)</li>
+      <li>Ver el <strong>total del pedido</strong></li>
+    </ul>
+
+    <div class="info-box">
+      <strong>💾 Carrito Persistente</strong>
+      El contenido del carrito se guarda automáticamente en el navegador. Si se cierra la pestaña o se recarga la página, los artículos seguirán en el carrito.
+    </div>
+
+    <h3>Cerrar el Panel del Carrito</h3>
+    <p>Se puede cerrar haciendo clic en la X de la esquina superior derecha, o haciendo clic en cualquier parte fuera del panel (en la zona oscura).</p>
+  </div>
+
+  <!-- U4. Pago -->
+  <div class="section" id="u4">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">Proceso de Pago</div>
+    </div>
+
+    <h3>Iniciar el Pago</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Revisar el carrito</h4>
+        <p>Verificar que los artículos y cantidades sean correctos en el panel lateral.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Hacer clic en "Pagar de Forma Segura"</h4>
+        <p>El sitio se conectará con Stripe y redirigirá al usuario a la página de pago seguro.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Ingresar datos en Stripe</h4>
+        <p>Completar el correo electrónico, datos de envío y datos de la tarjeta. La página de pago es operada directamente por Stripe (100% segura).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Confirmación</h4>
+        <p>Al completar el pago, Stripe redirige de vuelta al sitio de Lion's Gym donde se muestra la página de confirmación con los detalles del pedido.</p>
+      </div>
+    </div>
+
+    <h3>Métodos de Pago Aceptados</h3>
+    <p>
+      <span class="badge">Visa</span>
+      <span class="badge">Mastercard</span>
+      <span class="badge">American Express</span>
+      <span class="badge">Tarjetas de débito</span>
+    </p>
+    <p>Los pagos se procesan en pesos mexicanos (MXN) con encriptación SSL. Lion's Gym nunca almacena datos de tarjeta.</p>
+
+    <h3>Dirección de Envío</h3>
+    <p>Durante el checkout, Stripe solicita la dirección de envío. Se aceptan envíos a cualquier país disponible en el sistema de Stripe a nivel mundial.</p>
+  </div>
+
+  <!-- U5. Membresías -->
+  <div class="section" id="u5">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-title">Membresías</div>
+    </div>
+
+    <p>Lion's Gym ofrece 4 planes de membresía diseñados para distintos objetivos y frecuencias de visita:</p>
+
+    <table>
+      <thead><tr><th>Plan</th><th>Precio</th><th>Ideal para</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Visita de Día</strong></td><td>$100 MXN</td><td>Probar las instalaciones antes de comprometerse</td></tr>
+        <tr><td><strong>Básica</strong></td><td>$360 MXN/mes</td><td>Entrenamiento regular sin extras</td></tr>
+        <tr><td><strong>Premium</strong></td><td>$550 MXN/mes</td><td>Acceso a clases y entrenador de seguimiento</td></tr>
+        <tr><td><strong>Elite</strong></td><td>$800 MXN/mes</td><td>Experiencia completa: nutricionista, zona VIP, envío gratis</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Beneficios Elite (Plan más completo)</h3>
+    <ul>
+      <li>Entrenamiento personalizado incluido</li>
+      <li>Acceso a zona VIP del gimnasio</li>
+      <li>Acceso exclusivo en domingos</li>
+      <li>Nutricionista de cabecera asignado</li>
+      <li>15% de descuento en todos los productos de la tienda</li>
+      <li>Envío gratis en todos los pedidos</li>
+    </ul>
+
+    <div class="info-box">
+      <strong>💡 Cómo adquirir una membresía</strong>
+      Ir a la sección <strong>Membresías</strong> en la barra de navegación, seleccionar el plan deseado, hacer clic en <strong>"Seleccionar Este Plan"</strong> y completar el pago a través de Stripe.
+    </div>
+  </div>
+
+  <!-- U6. Soporte -->
+  <div class="section" id="u6">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-title">Páginas de Soporte y Empresa</div>
+    </div>
+
+    <h3>Sección Soporte</h3>
+    <table>
+      <thead><tr><th>Página</th><th>Contenido</th><th>URL</th></tr></thead>
+      <tbody>
+        <tr><td>Preguntas Frecuentes</td><td>Respuestas sobre membresías, pedidos y pagos</td><td><code>/faq</code></td></tr>
+        <tr><td>Política de Envíos</td><td>Zonas, tiempos de entrega y costos por región</td><td><code>/envios</code></td></tr>
+        <tr><td>Devoluciones</td><td>Proceso paso a paso para devolver un producto</td><td><code>/devoluciones</code></td></tr>
+        <tr><td>Contáctanos</td><td>Formulario de contacto, teléfono, email y horarios</td><td><code>/contacto</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Sección Empresa</h3>
+    <table>
+      <thead><tr><th>Página</th><th>Contenido</th><th>URL</th></tr></thead>
+      <tbody>
+        <tr><td>Nosotros</td><td>Historia de Lion's Gym, valores y equipo directivo</td><td><code>/nosotros</code></td></tr>
+        <tr><td>Blog</td><td>Artículos sobre entrenamiento, nutrición y suplementación</td><td><code>/blog</code></td></tr>
+        <tr><td>Trabaja con Nosotros</td><td>Posiciones abiertas y proceso de aplicación</td><td><code>/trabaja</code></td></tr>
+        <tr><td>Aviso de Privacidad</td><td>Política de privacidad conforme a LFPDPPP</td><td><code>/privacidad</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Contacto Directo</h3>
+    <table>
+      <thead><tr><th>Canal</th><th>Datos</th></tr></thead>
+      <tbody>
+        <tr><td>Email general</td><td>contacto@lionsgym.mx</td></tr>
+        <tr><td>Email privacidad</td><td>privacidad@lionsgym.mx</td></tr>
+        <tr><td>Email RRHH</td><td>rrhh@lionsgym.mx</td></tr>
+        <tr><td>Teléfono</td><td>+52 55 1234 5678</td></tr>
+        <tr><td>Horario de atención</td><td>Lunes a Viernes 8am–8pm · Sábado 9am–5pm</td></tr>
+        <tr><td>Dirección</td><td>Av. Insurgentes Sur 1234, CDMX</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- U7. FAQ Usuario -->
+  <div class="section" id="u7">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div class="section-title">Preguntas Frecuentes del Usuario</div>
+    </div>
+
+    <h3>¿Es seguro pagar en el sitio?</h3>
+    <p>Sí. Los pagos son procesados por Stripe, uno de los procesadores de pago más seguros del mundo. Lion's Gym nunca tiene acceso ni almacena los datos de tu tarjeta.</p>
+
+    <h3>¿Cuánto tiempo tarda mi pedido?</h3>
+    <p>Los tiempos varían según la zona de entrega: CDMX (1–2 días), Guadalajara/Monterrey (2–3 días), Resto de la República (3–5 días). El envío gratis aplica en pedidos mayores a $999 MXN o con membresía Elite.</p>
+
+    <h3>¿Puedo cancelar o cambiar mi pedido?</h3>
+    <p>Los pedidos pueden cancelarse dentro de las primeras 2 horas de realizados. Después de ese tiempo, el pedido ya puede estar en proceso de preparación. Contactar a soporte en contacto@lionsgym.mx.</p>
+
+    <h3>¿Cómo devuelvo un producto?</h3>
+    <p>Lion's Gym acepta devoluciones dentro de los 30 días posteriores a la entrega para productos en su empaque original y sin usar. Ver la página de Devoluciones en el sitio para el proceso completo.</p>
+
+    <h3>¿Los suplementos son originales?</h3>
+    <p>Todos los productos de Lion's Gym son 100% originales, importados directamente de los fabricantes o distribuidores autorizados. Incluyen holograma de autenticidad.</p>
+
+    <h3>¿La membresía se renueva automáticamente?</h3>
+    <p>La compra a través del sitio web es un pago único por el período seleccionado. Para renovaciones y configuración de pagos recurrentes, contactar directamente al gimnasio.</p>
+
+    <h3>No recibí correo de confirmación, ¿qué hago?</h3>
+    <p>Stripe envía automáticamente un correo de confirmación al email proporcionado. Revisar la carpeta de spam. Si no aparece, contactar a contacto@lionsgym.mx con el nombre y fecha aproximada del pedido.</p>
+  </div>
+
+  <!-- FOOTER DEL DOC -->
+  <div style="margin-top:60px; padding-top:24px; border-top:2px solid #e0e0e0; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#999;">
+    <div>🦁 <strong style="color:#C9A84C;">LION'S GYM</strong> — Documentación Técnica v1.0</div>
+    <div>Mayo 2026 · Confidencial</div>
+  </div>
+</div>
+
+</body>
+</html>
