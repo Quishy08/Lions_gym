@@ -190,7 +190,7 @@ export default function CartSidebar() {
             {/* Footer */}
             {items.length > 0 && (
               <div className="border-t border-lion-border px-6 pt-5 pb-6 space-y-4 bg-lion-surface">
-                {/* Order summary */}
+                {/* RESUMEN DE ORDEN */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-white/50">Subtotal ({itemCount} art.)</span>
@@ -206,7 +206,7 @@ export default function CartSidebar() {
                   </div>
                 </div>
 
-                {/* Checkout button */}
+                {/* BOTON DE CHECKOUT */}
                 <motion.button
                   onClick={handleCheckout}
                   whileTap={{ scale: 0.97 }}
@@ -216,7 +216,7 @@ export default function CartSidebar() {
                   Pagar de Forma Segura
                 </motion.button>
 
-                {/* Security + card badges */}
+                {/* SEGURO DE PAGO */}
                 <div className="flex flex-col items-center gap-3">
                   <div className="flex items-center gap-1.5 text-white/30 text-xs">
                     <Lock size={11} />

@@ -35,7 +35,6 @@ export default function Shop() {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('featured')
 
-  // Sync filter with URL param on every navigation
   useEffect(() => {
     setActiveCategory((paramCategory as ProductCategory) || 'all')
     setSearch('')
@@ -97,7 +96,7 @@ export default function Shop() {
       </div>
 
       <div className="container-lg">
-        {/* Filters */}
+        {/* FILTROS */}
         <div className="flex flex-col lg:flex-row gap-4 mb-10">
           <div className="flex flex-wrap gap-2">
             {categories.map(({ value, label }) => (
@@ -144,7 +143,7 @@ export default function Shop() {
           </div>
         </div>
 
-        {/* Grid */}
+        {/* TABLERO */}
         {filtered.length === 0 ? (
           <div className="text-center py-24 text-white/30 space-y-3">
             <p className="text-4xl">🔍</p>

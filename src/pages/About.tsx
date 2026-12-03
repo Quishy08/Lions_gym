@@ -24,7 +24,7 @@ export default function About() {
       subtitle="Nacidos del hierro. Forjados para ayudarte a convertirte en la mejor versión de ti mismo."
     >
       <div className="space-y-20 max-w-4xl">
-        {/* Story */}
+        {/* HISTORIA */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-4 text-white/60 leading-relaxed">
             <p>Lion's Gym nació en 2015 de la visión de Rodrigo León, un powerlifter y entrenador certificado que estaba harto de gimnasios que prometían mucho y entregaban poco: equipamiento en mal estado, entrenadores sin formación real y suplementos de dudosa calidad.</p>
@@ -46,7 +46,7 @@ export default function About() {
           </div>
         </div>
 
-        {/* Values */}
+        {/*VALORES */}
         <div>
           <h2 className="font-display text-4xl text-white mb-8">NUESTROS VALORES</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -69,7 +69,7 @@ export default function About() {
           </div>
         </div>
 
-        {/* Team */}
+        {/* EQUIPO FALSO XDDD */}
         <div>
           <h2 className="font-display text-4xl text-white mb-8">EL EQUIPO</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">

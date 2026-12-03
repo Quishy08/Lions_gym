@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 import { useCartStore } from '../store/cartStore'
@@ -7,9 +7,15 @@ import confetti from 'canvas-confetti'
 
 export default function Success() {
   const { clearCart } = useCartStore()
+  const [params] = useSearchParams()
 
   useEffect(() => {
     clearCart()
+    // Register the paid order (ERPNext stock, Flowlu invoice) — idempotent on the server
+    const sessionId = params.get('session_id')
+    if (sessionId) {
+      fetch(`/api/confirm-order/${encodeURIComponent(sessionId)}`, { method: 'POST' }).catch(() => {})
+    }
     const fire = (particleRatio: number, opts: confetti.Options) => {
       confetti({
         origin: { y: 0.6 },

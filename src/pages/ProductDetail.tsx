@@ -5,6 +5,7 @@ import { Star, ShoppingCart, Check, ArrowLeft, Shield, Truck, RotateCcw } from '
 import { products } from '../data/products'
 import { useCartStore } from '../store/cartStore'
 import { fmt } from '../utils/format'
+import { useInventory } from '../hooks/useInventory'
 import ProductCard from '../components/ProductCard'
 import { categoryNames } from '../data/products'
 
@@ -46,6 +47,8 @@ export default function ProductDetail() {
   }
 
   const isMembership = product.category === 'membership'
+  const stock = useInventory(product.name)
+  const outOfStock = stock !== null && stock !== undefined && stock === 0
 
   return (
     <div className="min-h-screen bg-lion-black pt-24 pb-20">
@@ -123,6 +126,15 @@ export default function ProductDetail() {
               </div>
             )}
 
+            {stock !== null && stock !== undefined && (
+              <div className="flex items-center gap-2">
+                <div className={`w-2 h-2 rounded-full ${outOfStock ? 'bg-red-500' : stock <= 5 ? 'bg-orange-400' : 'bg-green-500'}`} />
+                <span className="text-sm text-white/50">
+                  {outOfStock ? 'Sin stock' : stock <= 5 ? `¡Últimas ${stock} unidades!` : 'En stock'}
+                </span>
+              </div>
+            )}
+
             <div className="flex items-baseline gap-3">
               <span className="font-display text-5xl gold-text">
                 {fmt(product.price)}
@@ -172,14 +184,19 @@ export default function ProductDetail() {
 
               <motion.button
                 onClick={handleAdd}
-                whileTap={{ scale: 0.96 }}
+                whileTap={outOfStock ? {} : { scale: 0.96 }}
+                disabled={outOfStock}
                 className={`flex-1 py-4 rounded-full font-semibold flex items-center justify-center gap-2 text-base transition-all duration-300 ${
-                  added
+                  outOfStock
+                    ? 'bg-white/10 text-white/30 cursor-not-allowed'
+                    : added
                     ? 'bg-green-500 text-white'
                     : 'bg-gold text-black hover:bg-gold-light hover:shadow-[0_0_30px_rgba(201,168,76,0.4)]'
                 }`}
               >
-                {added ? (
+                {outOfStock ? (
+                  'Sin Stock'
+                ) : added ? (
                   <>
                     <Check size={18} />
                     ¡Agregado al Carrito!

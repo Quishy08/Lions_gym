@@ -1,0 +1,82 @@
+{
+  "Lion's Whey Proteína": {
+    "item_code": "LG-SUPP-1",
+    "price": 899,
+    "stock_item": true
+  },
+  "Lion's Rage Pre-Entreno": {
+    "item_code": "LG-SUPP-2",
+    "price": 799,
+    "stock_item": true
+  },
+  "Creatina Monohidrato": {
+    "item_code": "LG-SUPP-3",
+    "price": 499,
+    "stock_item": true
+  },
+  "BCAA Complejo 2:1:1": {
+    "item_code": "LG-SUPP-4",
+    "price": 599,
+    "stock_item": true
+  },
+  "Lion's Cut Quemador": {
+    "item_code": "LG-SUPP-5",
+    "price": 999,
+    "stock_item": true
+  },
+  "Omega-3 Aceite de Pescado": {
+    "item_code": "LG-SUPP-6",
+    "price": 349,
+    "stock_item": true
+  },
+  "Correas de Levantamiento Pro": {
+    "item_code": "LG-EQUIP-1",
+    "price": 449,
+    "stock_item": true
+  },
+  "Rodilleras Elite": {
+    "item_code": "LG-EQUIP-2",
+    "price": 649,
+    "stock_item": true
+  },
+  "Cinturón de Pesas Lion's": {
+    "item_code": "LG-EQUIP-3",
+    "price": 1599,
+    "stock_item": true
+  },
+  "Guantes de Entrenamiento Pro": {
+    "item_code": "LG-EQUIP-4",
+    "price": 549,
+    "stock_item": true
+  },
+  "Set de Bandas de Resistencia": {
+    "item_code": "LG-EQUIP-5",
+    "price": 699,
+    "stock_item": true
+  },
+  "Muñequeras de Soporte": {
+    "item_code": "LG-EQUIP-6",
+    "price": 349,
+    "stock_item": true
+  },
+  "Visita de Día": {
+    "item_code": "LG-MEM-1",
+    "price": 100,
+    "stock_item": false
+  },
+  "Membresía Básica": {
+    "item_code": "LG-MEM-2",
+    "price": 360,
+    "stock_item": false
+  },
+  "Membresía Premium": {
+    "item_code": "LG-MEM-3",
+    "price": 550,
+    "stock_item": false
+  },
+  "Membresía Elite": {
+    "item_code": "LG-MEM-4",
+    "price": 800,
+    "stock_item": false
+  }
+}

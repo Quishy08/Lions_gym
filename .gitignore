@@ -2,3 +2,4 @@ node_modules
 dist
 .env
 *.local
+processed-orders.json

@@ -5,6 +5,7 @@ import { ShoppingCart, Star, Check } from 'lucide-react'
 import { useCartStore } from '../store/cartStore'
 import { categoryNames } from '../data/products'
 import { fmt } from '../utils/format'
+import { useInventory } from '../hooks/useInventory'
 import type { Product } from '../types'
 
 interface Props {
@@ -16,9 +17,12 @@ export default function ProductCard({ product, index = 0 }: Props) {
   const { addItem } = useCartStore()
   const [added, setAdded] = useState(false)
   const isMembership = product.category === 'membership'
+  const stock = useInventory(product.name)
+  const outOfStock = stock !== null && stock !== undefined && stock === 0
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault()
+    if (outOfStock) return
     addItem(product)
     setAdded(true)
     setTimeout(() => setAdded(false), 1800)
@@ -33,13 +37,23 @@ export default function ProductCard({ product, index = 0 }: Props) {
     >
       <Link to={`/product/${product.id}`} className="group block">
         <div className="card-dark overflow-hidden relative transition-all duration-500 hover:border-gold/40 hover:glow-gold hover:-translate-y-1">
-          {product.badge && (
+          {product.badge && !outOfStock && (
             <div className="absolute top-3 left-3 z-10 px-3 py-1 bg-gold text-black text-xs font-bold rounded-full">
               {product.badge}
             </div>
           )}
+          {outOfStock && (
+            <div className="absolute top-3 left-3 z-10 px-3 py-1 bg-white/10 text-white/60 text-xs font-bold rounded-full border border-white/20">
+              Agotado
+            </div>
+          )}
+          {!outOfStock && stock !== null && stock !== undefined && stock <= 5 && stock > 0 && (
+            <div className="absolute top-3 right-3 z-10 px-2 py-1 bg-red-500/80 text-white text-xs font-bold rounded-full">
+              ¡Últimas {stock}!
+            </div>
+          )}
 
-          {/* Image */}
+          {/* IMAGEN */}
           <div className="relative overflow-hidden aspect-[4/3]">
             <img
               src={product.image}
@@ -49,16 +63,23 @@ export default function ProductCard({ product, index = 0 }: Props) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-lion-black/60 via-transparent to-transparent" />
 
-            {/* Add button overlay */}
+            {/* BOTON DE AGREGAR */}
             <div className="absolute bottom-3 right-3 left-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
               <motion.button
                 onClick={handleAdd}
                 whileTap={{ scale: 0.95 }}
+                disabled={outOfStock}
                 className={`w-full py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-300 ${
-                  added ? 'bg-green-500 text-white' : 'bg-gold text-black hover:bg-gold-light'
+                  outOfStock
+                    ? 'bg-white/10 text-white/30 cursor-not-allowed'
+                    : added
+                    ? 'bg-green-500 text-white'
+                    : 'bg-gold text-black hover:bg-gold-light'
                 }`}
               >
-                {added ? (
+                {outOfStock ? (
+                  'Sin stock'
+                ) : added ? (
                   <><Check size={15} /> ¡Agregado!</>
                 ) : (
                   <><ShoppingCart size={15} /> {isMembership ? 'Seleccionar Plan' : 'Agregar al Carrito'}</>
@@ -95,7 +116,7 @@ export default function ProductCard({ product, index = 0 }: Props) {
                 )}
               </div>
 
-              {/* Only show stars for non-membership products */}
+              {/* ESTRELLAS SOLO PARA PRODUCTOS NO DE MEMBRESÍA */}
               {!isMembership && (
                 <div className="flex items-center gap-1">
                   <Star size={12} className="text-gold fill-gold" />

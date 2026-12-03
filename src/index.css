@@ -82,7 +82,6 @@
   }
 }
 
-/* Smooth scroll for lenis */
 html.lenis {
   height: auto;
 }
@@ -93,7 +92,6 @@ html.lenis {
   overscroll-behavior: contain;
 }
 
-/* Noise texture overlay */
 .noise::after {
   content: '';
   position: fixed;

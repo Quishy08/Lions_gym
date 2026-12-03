@@ -288,7 +288,7 @@ export const products: Product[] = [
     reviews: 334,
   },
 
-  // ── Membresías ────────────────────────────────────────────────────────
+  // ── Membresías
   {
     id: "mem-1",
     name: "Visita de Día",

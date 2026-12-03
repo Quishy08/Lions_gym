@@ -60,7 +60,6 @@ export default function SupportLayout({ badge, title, subtitle, children }: Prop
   )
 }
 
-// Reusable section block used inside support pages
 export function SupportSection({
   title,
   children,
