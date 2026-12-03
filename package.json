@@ -12,7 +12,9 @@
     "erpnext:setup": "node scripts/erpnext-setup.js",
     "erpnext:start": "docker compose -p lionsgym-erpnext -f erpnext-docker/pwd.yml up -d",
     "erpnext:stop": "docker compose -p lionsgym-erpnext -f erpnext-docker/pwd.yml stop",
-    "erpnext:init": "npm run erpnext:start && node scripts/erpnext-bootstrap.js && node scripts/erpnext-setup.js --stock"
+    "erpnext:wait": "docker compose -p lionsgym-erpnext -f erpnext-docker/pwd.yml wait create-site",
+    "erpnext:online": "node scripts/erpnext-online.js",
+    "erpnext:init": "npm run erpnext:start && npm run erpnext:wait && node scripts/erpnext-bootstrap.js && node scripts/erpnext-setup.js --stock"
   },
   "dependencies": {
     "@stripe/stripe-js": "^4.0.0",

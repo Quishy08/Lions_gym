@@ -3,9 +3,10 @@ import Stripe from 'stripe'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import { readFileSync, writeFileSync } from 'fs'
+import { createHmac } from 'crypto'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
-import { erpnextEnabled, getInventory, syncSaleToERPNext } from './erpnext.js'
+import { ITEM_MAP, erpnextEnabled, getInventory, syncSaleToERPNext } from './erpnext.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const STOCK_FILE = join(__dirname, 'stock.json')
@@ -34,7 +35,7 @@ dotenv.config()
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_placeholder')
 const app = express()
 const PORT = process.env.PORT || 3001
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'
+const CLIENT_URL = process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173'
 
 // ── Stripe webhooks need raw body ──────────────────────────────────────────
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }))
@@ -52,12 +53,25 @@ app.get('/api/inventory', async (req, res) => {
       console.error('ERPNext inventory error (falling back to stock.json):', err.message)
     }
   }
+  if (syncedStock) return res.json({ items: syncedStock, source: 'erpnext' })
   const stock = readStock()
   const items = Object.entries(stock).map(([name, qty]) => ({
     name,
     stock: qty,
   }))
   res.json({ items })
+})
+
+// ── POST /api/inventory ── sent by scripts/erpnext-online.js ────────────────
+// Published shop: the laptop running ERPNext sends the stock, signed with the
+// Stripe key that both sides already have.
+let syncedStock = null
+app.post('/api/inventory', (req, res) => {
+  const key = process.env.STRIPE_SECRET_KEY
+  const expected = key && createHmac('sha256', key).update(JSON.stringify(req.body)).digest('hex')
+  if (!expected || req.headers['x-signature'] !== expected) return res.status(401).json({ ok: false })
+  syncedStock = req.body.items
+  res.json({ ok: true })
 })
 
 // ── POST /api/create-checkout-session ──────────────────────────────────────
@@ -69,6 +83,14 @@ app.post('/api/create-checkout-session', async (req, res) => {
       return res.status(400).json({ error: 'No items provided' })
     }
 
+    // Prices come from the server catalog (erpnext-items.json), never from the browser
+    const invalid = items.find(
+      (item) => !Object.hasOwn(ITEM_MAP, item.name) || !Number.isInteger(item.quantity) || item.quantity < 1
+    )
+    if (invalid) {
+      return res.status(400).json({ error: `Producto o cantidad no válidos: ${invalid.name}` })
+    }
+
     const lineItems = items.map((item) => ({
       price_data: {
         currency: 'mxn',
@@ -77,7 +99,7 @@ app.post('/api/create-checkout-session', async (req, res) => {
           ...(item.description ? { description: item.description } : {}),
           images: item.image ? [item.image] : [],
         },
-        unit_amount: Math.round(item.price * 100),
+        unit_amount: Math.round(ITEM_MAP[item.name].price * 100),
       },
       quantity: item.quantity,
     }))
@@ -186,22 +208,19 @@ app.post('/api/confirm-order/:id', async (req, res) => {
 // ── Order processing: ERPNext (or stock.json fallback) ─────────────────────
 // One in-flight run per session, so webhook + success page can't race.
 const inFlight = new Map()
-function processPaidOrder(session, prefetchedLineItems = null) {
+function processPaidOrder(session) {
   if (!inFlight.has(session.id)) {
-    inFlight.set(session.id, runPaidOrder(session, prefetchedLineItems)
+    inFlight.set(session.id, runPaidOrder(session)
       .finally(() => inFlight.delete(session.id)))
   }
   return inFlight.get(session.id)
 }
 
-async function runPaidOrder(session, prefetchedLineItems = null) {
-  let lineItems = prefetchedLineItems
-  if (!lineItems) {
-    const fullSession = await stripe.checkout.sessions.retrieve(session.id, {
-      expand: ['line_items'],
-    })
-    lineItems = fullSession.line_items?.data || []
-  }
+async function runPaidOrder(session) {
+  const fullSession = await stripe.checkout.sessions.retrieve(session.id, {
+    expand: ['line_items'],
+  })
+  const lineItems = fullSession.line_items?.data || []
 
   const failed = []
   const done = readProcessed()[session.id] || {}
@@ -239,31 +258,6 @@ function deductLocalStock(lineItems) {
   }
 }
 
-// ── POST /api/test-order ── dev-only: simulate a paid checkout (no Stripe) ─
-app.post('/api/test-order', async (req, res) => {
-  const fakeSession = {
-    id: `cs_test_fake_${Date.now()}`,
-    customer_details: {
-      name: req.body.name || 'Test Usuario',
-      email: req.body.email || 'test@example.com',
-      phone: null,
-    },
-    shipping_details: {
-      address: { line1: 'Av. Siempre Viva 123', city: 'CDMX', country: 'MX' },
-    },
-  }
-  const fakeLineItems = [
-    { description: 'Membresía Básica', amount_total: 36000, quantity: 1 },
-    { description: "Lion's Whey Proteína", amount_total: 179800, quantity: 2 },
-  ]
-  try {
-    const failed = await processPaidOrder(fakeSession, fakeLineItems)
-    res.json({ ok: failed.length === 0, failed, message: `Order processed for ${fakeSession.customer_details.email}` })
-  } catch (err) {
-    res.status(500).json({ ok: false, error: err.message })
-  }
-})
-
 // ── GET /api/erpnext/status ── check ERPNext connection + live stock ───────
 app.get('/api/erpnext/status', async (req, res) => {
   if (!erpnextEnabled()) return res.json({ ok: false, error: 'ERPNext not configured (.env)' })
@@ -276,6 +270,10 @@ app.get('/api/erpnext/status', async (req, res) => {
 
 // ── Health check ───────────────────────────────────────────────────────────
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
+
+// ── Shop pages (production build) ──────────────────────────────────────────
+app.use(express.static(join(__dirname, 'dist')))
+app.get(/^\/(?!api\/)/, (_, res) => res.sendFile(join(__dirname, 'dist', 'index.html')))
 
 app.listen(PORT, () => {
   console.log(`\nLion's Gym server running on http://localhost:${PORT}`)

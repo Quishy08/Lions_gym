@@ -1,0 +1,14 @@
+# Publishes the shop on Render (free plan). ERPNext stays on the laptop:
+# npm run erpnext:online -- https://your-shop.onrender.com
+services:
+  - type: web
+    name: lions-gym
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run server
+    healthCheckPath: /api/health
+    envVars:
+      # Render asks for it when the service is created
+      - key: STRIPE_SECRET_KEY
+        sync: false

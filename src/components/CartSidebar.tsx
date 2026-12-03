@@ -47,7 +47,6 @@ export default function CartSidebar() {
           items: items.map((i) => ({
             name: i.product.name,
             description: i.product.description,
-            price: i.product.price,
             image: i.product.image,
             quantity: i.quantity,
           })),
