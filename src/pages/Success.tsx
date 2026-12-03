@@ -11,7 +11,7 @@ export default function Success() {
 
   useEffect(() => {
     clearCart()
-    // Register the paid order (ERPNext stock, Flowlu invoice) — idempotent on the server
+    // Register the paid order in ERPNext (invoice, stock, payment) — idempotent on the server
     const sessionId = params.get('session_id')
     if (sessionId) {
       fetch(`/api/confirm-order/${encodeURIComponent(sessionId)}`, { method: 'POST' }).catch(() => {})

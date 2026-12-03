@@ -17,8 +17,8 @@ function writeStock(data) {
   writeFileSync(STOCK_FILE, JSON.stringify(data, null, 2))
 }
 
-// Tracks which integrations already handled each Stripe session, so a webhook
-// retry (e.g. after an ERPNext outage) doesn't duplicate the Flowlu invoice.
+// Tracks which Stripe sessions already deducted local stock (stock.json
+// fallback), so a webhook retry doesn't deduct twice.
 const PROCESSED_FILE = join(__dirname, 'processed-orders.json')
 function readProcessed() {
   try { return JSON.parse(readFileSync(PROCESSED_FILE, 'utf8')) } catch { return {} }
@@ -36,36 +36,10 @@ const app = express()
 const PORT = process.env.PORT || 3001
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'
 
-const FLOWLU_KEY = process.env.FLOWLU_API_KEY
-const FLOWLU_BASE = `https://${process.env.FLOWLU_SUBDOMAIN}.flowlu.com/api/v1`
-
 // ── Stripe webhooks need raw body ──────────────────────────────────────────
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }))
 app.use(cors({ origin: CLIENT_URL }))
 app.use(express.json())
-
-// ── Flowlu helpers ─────────────────────────────────────────────────────────
-async function flowluGet(path, params = {}) {
-  const url = new URL(`${FLOWLU_BASE}${path}`)
-  url.searchParams.set('api_key', FLOWLU_KEY)
-  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
-  const res = await fetch(url.toString())
-  if (!res.ok) throw new Error(`Flowlu GET ${path} → ${res.status}`)
-  return res.json()
-}
-
-async function flowluPost(path, body = {}) {
-  const url = `${FLOWLU_BASE}${path}?api_key=${FLOWLU_KEY}`
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const json = await res.json()
-  if (!res.ok) throw new Error(`Flowlu POST ${path} → ${res.status}: ${JSON.stringify(json)}`)
-  if (json.error_code) throw new Error(`Flowlu POST ${path} → error_code ${json.error_code}: ${JSON.stringify(json)}`)
-  return json
-}
 
 // ── GET /api/inventory ─────────────────────────────────────────────────────
 // If ERPNext is configured, stock comes live from the ERPNext warehouse.
@@ -161,7 +135,7 @@ app.get('/api/checkout-session/:id', async (req, res) => {
 
 // ── POST /api/webhooks/stripe ───────────────────────────────────────────────
 // Triggered by Stripe when a payment is completed.
-// Creates an invoice + contact in Flowlu automatically.
+// Registers the sale in ERPNext (invoice, stock, payment, customer).
 app.post('/api/webhooks/stripe', async (req, res) => {
   const sig = req.headers['stripe-signature']
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
@@ -209,7 +183,7 @@ app.post('/api/confirm-order/:id', async (req, res) => {
   }
 })
 
-// ── Order processing: ERPNext + Flowlu + local stock ───────────────────────
+// ── Order processing: ERPNext (or stock.json fallback) ─────────────────────
 // One in-flight run per session, so webhook + success page can't race.
 const inFlight = new Map()
 function processPaidOrder(session, prefetchedLineItems = null) {
@@ -235,7 +209,6 @@ async function runPaidOrder(session, prefetchedLineItems = null) {
   if (erpnextEnabled()) {
     try {
       await syncSaleToERPNext(session, lineItems) // idempotent on ERPNext side (po_no)
-      markProcessed(session.id, 'erpnext')
     } catch (err) {
       console.error('ERPNext sync error:', err.message)
       failed.push('erpnext')
@@ -243,16 +216,6 @@ async function runPaidOrder(session, prefetchedLineItems = null) {
   } else if (!done.stock) {
     deductLocalStock(lineItems)
     markProcessed(session.id, 'stock')
-  }
-
-  if (!done.flowlu) {
-    try {
-      await syncToFlowlu(session, lineItems)
-      markProcessed(session.id, 'flowlu')
-    } catch (err) {
-      console.error('Flowlu sync error:', err.message)
-      failed.push('flowlu')
-    }
   }
 
   return failed
@@ -276,97 +239,8 @@ function deductLocalStock(lineItems) {
   }
 }
 
-// ── Flowlu sync logic ──────────────────────────────────────────────────────
-async function syncToFlowlu(session, prefetchedLineItems = null) {
-  if (!FLOWLU_KEY || FLOWLU_KEY === 'tu_api_key_aqui') return
-
-  const customer = session.customer_details
-  const shipping = session.shipping_details
-
-  // 1. Find or create account in Flowlu CRM (filter client-side — FILTER param ignored by API)
-  let contactId = null
-  try {
-    const all = await flowluGet('/module/crm/account/list', { per_page: 200 })
-    const found = (all.response?.items || []).find(
-      a => a.email?.toLowerCase() === customer.email.toLowerCase()
-    )
-    if (found) {
-      contactId = found.id
-    } else {
-      const nameParts = (customer.name || customer.email).trim().split(' ')
-      const created = await flowluPost('/module/crm/account/create', {
-        first_name: nameParts[0],
-        last_name: nameParts.slice(1).join(' ') || '',
-        email: customer.email,
-        phone: customer.phone || '',
-        type: 2, // individual
-      })
-      contactId = created.response?.id
-    }
-  } catch (err) {
-    console.warn('Could not create Flowlu account:', err.message)
-  }
-
-  // 2. Get line items
-  let lineItems = prefetchedLineItems
-  if (!lineItems) {
-    const fullSession = await stripe.checkout.sessions.retrieve(session.id, {
-      expand: ['line_items'],
-    })
-    lineItems = fullSession.line_items?.data || []
-  }
-
-  const shippingAddress = shipping?.address
-    ? `${shipping.address.line1}, ${shipping.address.city}, ${shipping.address.country}`
-    : ''
-
-  // Calculate totals upfront
-  const grandTotal = lineItems.reduce((sum, li) => sum + li.amount_total / 100, 0)
-  const itemsSummary = lineItems
-    .map(li => `${li.description} x${li.quantity} = $${(li.amount_total / 100).toFixed(2)}`)
-    .join('\n')
-
-  // 3. Create invoice header (totals set directly — line items below may also set them)
-  const today = new Date()
-  const invoiceNumber = `WEB-${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}-${Date.now().toString().slice(-4)}`
-  const invoiceRes = await flowluPost('/module/fin/invoice/create', {
-    ...(contactId ? { customer_id: contactId } : {}),
-    currency_code: 'MXN',
-    invoice_date: today.toISOString().split('T')[0],
-    invoice_number_print: invoiceNumber,
-    status_id: 10, // New
-    sub_total: parseFloat(grandTotal.toFixed(2)),
-    total: parseFloat(grandTotal.toFixed(2)),
-    note: [
-      `Pedido web — ${customer.email}`,
-      shippingAddress ? `Envío: ${shippingAddress}` : '',
-      '',
-      itemsSummary,
-    ].filter(s => s !== undefined).join('\n'),
-  })
-  const invoiceId = invoiceRes.response?.id
-  if (!invoiceId) throw new Error('Invoice not created — no ID returned')
-
-  // 4. Add line items via separate endpoint
-  for (const li of lineItems) {
-    try {
-      await flowluPost('/module/fin/invoice_item/create', {
-        invoice_id: invoiceId,
-        name: li.description,
-        unit_price: parseFloat((li.amount_total / li.quantity / 100).toFixed(2)),
-        quantity: li.quantity,
-        type: 10,
-      })
-    } catch (err) {
-      console.warn(`Invoice item add failed (non-fatal): ${err.message}`)
-    }
-  }
-
-  console.log(`Flowlu: invoice #${invoiceId} ($${grandTotal.toFixed(2)} MXN) created for ${customer.email}`)
-}
-
-// ── POST /api/test-flowlu ── dev-only: simulate a completed checkout ────────
-app.post('/api/test-flowlu', async (req, res) => {
+// ── POST /api/test-order ── dev-only: simulate a paid checkout (no Stripe) ─
+app.post('/api/test-order', async (req, res) => {
   const fakeSession = {
     id: `cs_test_fake_${Date.now()}`,
     customer_details: {
@@ -390,16 +264,6 @@ app.post('/api/test-flowlu', async (req, res) => {
   }
 })
 
-// ── GET /api/test-products ── check if Flowlu Products API is accessible ───
-app.get('/api/test-products', async (req, res) => {
-  try {
-    const r = await flowluGet('/products/product/list', { per_page: 5 })
-    res.json({ ok: true, data: r })
-  } catch (err) {
-    res.json({ ok: false, error: err.message })
-  }
-})
-
 // ── GET /api/erpnext/status ── check ERPNext connection + live stock ───────
 app.get('/api/erpnext/status', async (req, res) => {
   if (!erpnextEnabled()) return res.json({ ok: false, error: 'ERPNext not configured (.env)' })
@@ -417,9 +281,6 @@ app.listen(PORT, () => {
   console.log(`\nLion's Gym server running on http://localhost:${PORT}`)
   if (!process.env.STRIPE_SECRET_KEY || process.env.STRIPE_SECRET_KEY === 'sk_test_placeholder') {
     console.warn('STRIPE_SECRET_KEY not set')
-  }
-  if (!FLOWLU_KEY || FLOWLU_KEY === 'tu_api_key_aqui') {
-    console.warn('FLOWLU_API_KEY not configured — Flowlu sync disabled')
   }
   console.log(erpnextEnabled()
     ? `ERPNext sync enabled → ${process.env.ERPNEXT_URL} (warehouse: ${process.env.ERPNEXT_WAREHOUSE})`
